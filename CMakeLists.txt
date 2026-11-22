@@ -4,4 +4,8 @@ project(competetive_programming)
 set(CMAKE_CXX_STANDARD 14)
 
 add_executable(competetive_programming
+        usaco/course_schedule.cpp
+        cses/graph/course_schedule.cpp
+        cses/graph/course_schedule.cpp
+        cses/graph/course_schedule.cpp
 )
