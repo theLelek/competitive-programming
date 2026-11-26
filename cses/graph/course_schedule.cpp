@@ -6,23 +6,22 @@ using namespace std;
 vector<vector<int>> adjacencyList;
 
 vector<int> ans;
-vector<bool> visited;
-vector<bool> currentVisited;
+vector<int> visited; // 0 = unvisited, 1 = being traversed, 2 = visited
 
-bool addCoursesToAns(int currentNode, int depth=1) {
-    if (currentVisited.at(currentNode)) {
-        return false;
-    }
-    if (visited.at(currentNode)) {
+bool addCoursesToAns(int currentNode) {
+    if (visited.at(currentNode) == 2) {
         return true;
     }
-    visited.at(currentNode) = true;
-    currentVisited.at(currentNode) = true;
+    if (visited.at(currentNode) == 1) {
+        return false;
+    }
+    visited.at(currentNode) = 1;
 
     for (int node : adjacencyList.at(currentNode)) {
-        bool result = addCoursesToAns(node, depth + 1);
+        bool result = addCoursesToAns(node);
         if (!result) return false;
     }
+    visited.at(currentNode) = 2;
     ans.push_back(currentNode);
     return true;
 }
@@ -32,8 +31,7 @@ int main() {
     cin >> n; cin >> m;
 
     adjacencyList.resize(n + 1);
-    visited.resize(n + 1, -1);
-    currentVisited.resize(n + 1, -1);
+    visited.resize(n + 1, 0);
 
     for (int i = 0; i < m; i++) {
         int a, b;
@@ -42,8 +40,7 @@ int main() {
     }
 
     for (int i = 1; i <= n; i++) {
-        bool result = addCoursesToAns(i, i);
-        fill(currentVisited.begin(), currentVisited.end(), false);
+        bool result = addCoursesToAns(i);
         if (!result) {
             cout << "IMPOSSIBLE";
             exit(0);
