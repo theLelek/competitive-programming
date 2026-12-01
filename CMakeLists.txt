@@ -9,4 +9,5 @@ add_executable(competetive_programming
         cses/graph/course_schedule.cpp
         cses/graph/course_schedule.cpp
         cses/graph/course_schedule_kahns_algorithm.cpp
+        cses/graph/round_trip_2.cpp
 )
