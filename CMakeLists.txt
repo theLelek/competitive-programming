@@ -11,4 +11,5 @@ add_executable(competetive_programming
         cses/graph/course_schedule_kahns_algorithm.cpp
         cses/graph/round_trip_2.cpp
         cses/tree_algorithms/subordinates.cpp
+        cses/tree_algorithms/tree_distances_1.cpp
 )
