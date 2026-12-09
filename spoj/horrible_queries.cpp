@@ -6,20 +6,25 @@ using namespace std;
 vector<int> segTreeSum;
 vector<int> lazy; // pending updates on children
 
-int update(int segFrom, int segTo, int segIndex, int toAdd, int queryIndex) {
-    // inside
-    if (segFrom == segTo && segFrom == queryIndex) {
-        segTreeSum.at(segIndex) += toAdd;
-        return segTreeSum.at(segIndex);
-    }
+int update(int segFrom, int segTo, int segIndex, int toAdd, int queryFrom, int queryTo) {
     // outside
-    if (segFrom > queryIndex || segTo < queryIndex) {
+    if (segFrom > queryTo || segTo < queryFrom) {
         return 0;
     }
+    // inside
+    if (segFrom >= queryFrom && segTo <= queryTo) {
+        int amountChildren = segTo - segFrom + 1;
+        segTreeSum.at(segIndex) += toAdd * amountChildren;
+        lazy.at(segIndex) += toAdd;
+        return segTreeSum.at(segIndex);
+    }
+
 
     int m = (segFrom + segTo) / 2;
-    int left = update(segFrom, m, segIndex * 2, toAdd, queryIndex);
-    int right = update(m + 1, segTo, segIndex * 2 + 1, toAdd, queryIndex);
+    int left = update(segFrom, m, segIndex * 2, toAdd + lazy.at(segIndex), segFrom, segTo);
+    int right = update(m + 1, segTo, segIndex * 2 + 1, toAdd + lazy.at(segIndex), segFrom, segTo);
+
+    lazy.at(segIndex) = 0;
 
     int result = left + right;
     segTreeSum.at(segIndex) = result;
@@ -65,15 +70,15 @@ int main() {
 //        handleTestCase();
 //    }
 
-    int n = 5;
+    int n = 4;
     segTreeSum.resize(n * 4 + 5);
     lazy.resize(n * 4 + 5);
 
 //    update(0, n - 1, 1, 5, 0, n - 1);
 //    update(0, n - 1, 1, 5, 0, 0);
-    update(0, n - 1, 1, 5, 0);
-    update(0, n - 1, 1, 5, 0);
-    cout << answer(0, n - 1, 1, 0, 1);
+    update(0, n - 1, 1, 5, 0, 1);
+//    update(0, n - 1, 1, 5, 0);
+//    cout << answer(0, n - 1, 1, 0, 1);
 
 
     return 0;
