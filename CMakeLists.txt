@@ -13,4 +13,5 @@ add_executable(competetive_programming
         cses/tree_algorithms/subordinates.cpp
         cses/tree_algorithms/tree_distances_1.cpp
         cses/range_queries/dynamic_range_sum_queries_2.cpp
+        spoj/horrible_queries.cpp
 )
