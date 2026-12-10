@@ -21,8 +21,8 @@ int update(int segFrom, int segTo, int segIndex, int toAdd, int queryFrom, int q
 
 
     int m = (segFrom + segTo) / 2;
-    int left = update(segFrom, m, segIndex * 2, toAdd + lazy.at(segIndex), segFrom, segTo);
-    int right = update(m + 1, segTo, segIndex * 2 + 1, toAdd + lazy.at(segIndex), segFrom, segTo);
+    int left = update(segFrom, m, segIndex * 2, toAdd + lazy.at(segIndex), queryFrom, queryTo);
+    int right = update(m + 1, segTo, segIndex * 2 + 1, toAdd + lazy.at(segIndex), queryFrom, queryTo);
 
     lazy.at(segIndex) = 0;
 
@@ -77,6 +77,7 @@ int main() {
 //    update(0, n - 1, 1, 5, 0, n - 1);
 //    update(0, n - 1, 1, 5, 0, 0);
     update(0, n - 1, 1, 5, 0, 1);
+    update(0, n - 1, 1, 5, 0, 0);
 //    update(0, n - 1, 1, 5, 0);
 //    cout << answer(0, n - 1, 1, 0, 1);
 
