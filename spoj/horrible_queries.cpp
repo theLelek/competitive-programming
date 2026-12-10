@@ -3,25 +3,25 @@
 
 using namespace std;
 
-vector<int> segTreeSum;
-vector<int> lazy; // pending updates on children
+vector<long long> segTreeSum;
+vector<long long> lazy; // pending updates on children
 
-void update(int segFrom, int segTo, int segIndex, int toAdd, int queryFrom, int queryTo) {
+void update(long long segFrom, long long segTo, long long segIndex, long long toAdd, long long queryFrom, long long queryTo) {
     // outside
     if (segFrom > queryTo || segTo < queryFrom) {
         return;
     }
     // inside
     if (segFrom >= queryFrom && segTo <= queryTo) {
-        int amountChildren = segTo - segFrom + 1;
+        long long amountChildren = segTo - segFrom + 1;
         segTreeSum.at(segIndex) += toAdd * amountChildren;
         lazy.at(segIndex) += toAdd; // sets pending lazy value
         return;
     }
 
-    int m = (segFrom + segTo) / 2;
-    int leftLength = m - segFrom + 1;
-    int rightLength = segTo - (m + 1) + 1;
+    long long m = (segFrom + segTo) / 2;
+    long long leftLength = m - segFrom + 1;
+    long long rightLength = segTo - (m + 1) + 1;
 
     segTreeSum.at(segIndex * 2) += leftLength * lazy.at(segIndex);
     segTreeSum.at(segIndex * 2 + 1) += rightLength * lazy.at(segIndex);
@@ -36,7 +36,7 @@ void update(int segFrom, int segTo, int segIndex, int toAdd, int queryFrom, int 
     segTreeSum.at(segIndex) = segTreeSum.at(segIndex * 2) + segTreeSum.at(segIndex * 2 + 1);
 }
 
-int answer(int segFrom, int segTo, int segIndex, int queryFrom, int queryTo) {
+long long answer(long long segFrom, long long segTo, long long segIndex, long long queryFrom, long long queryTo) {
     // outside
     if (segFrom > queryTo || segTo < queryFrom) {
         return 0;
@@ -46,45 +46,64 @@ int answer(int segFrom, int segTo, int segIndex, int queryFrom, int queryTo) {
         return segTreeSum.at(segIndex);
     }
 
-    int m = (segFrom + segTo) / 2;
-    int l = answer(segFrom, m, segIndex * 2, queryFrom, queryTo);
-    int r = answer(m + 1, segTo, segIndex * 2 + 1, queryFrom, queryTo);
+    lazy.at(segIndex * 2) += lazy.at(segIndex);
+    lazy.at(segIndex * 2 + 1) += lazy.at(segIndex);
 
-    int ans = l + r;
-    segTreeSum.at(segFrom) = ans;
+    long long m = (segFrom + segTo) / 2;
+    long long lengthLeft = m - segFrom + 1;
+    long long lengthRight = segTo - (m + 1) + 1;
+
+    segTreeSum.at(segIndex * 2) += lazy.at(segIndex) * lengthLeft;
+    segTreeSum.at(segIndex * 2 + 1) += lazy.at(segIndex) * lengthRight;
+    lazy.at(segIndex) = 0;
+
+    long long l = answer(segFrom, m, segIndex * 2, queryFrom, queryTo);
+    long long r = answer(m + 1, segTo, segIndex * 2 + 1, queryFrom, queryTo);
+
+    long long ans = l + r;
     return ans;
 }
 
 void handleTestCase() {
-    int n; int c;
+    long long n; long long c;
     cin >> n; cin >> c;
 
     segTreeSum.resize(n * 4 + 5);
     lazy.resize(n * 4 + 5);
 
-//    update(0, n - 1, 1, )
-
-
+    for (long long i = 0; i < c; i++) {
+        long long a; long long p; long long q;
+        cin >> a; cin >> p; cin >> q;
+        if (a == 0) {
+            // update
+            long long v;
+            cin >> v;
+            update(0, n - 1, 1, v, p - 1, q - 1);
+        } else {
+            // answer
+            cout << answer(0, n - 1, 1, p - 1, q - 1) << "\n";
+        }
+    }
 }
 
 int main() {
-    int t;
-//    cin >> t;
+    long long t;
+    cin >> t;
 
-//    for (int i = 0; i < t; i++) {
-//        handleTestCase();
-//    }
+    for (long long i = 0; i < t; i++) {
+        handleTestCase();
+        segTreeSum = vector<long long>();
+        lazy = vector<long long>();
+    }
 
-    int n = 4;
+    long long n = 4;
     segTreeSum.resize(n * 4 + 5);
     lazy.resize(n * 4 + 5);
 
-//    update(0, n - 1, 1, 5, 0, n - 1);
-//    update(0, n - 1, 1, 5, 0, 0);
-    update(0, n - 1, 1, 5, 0, 1);
-    update(0, n - 1, 1, 5, 0, 0);
-//    update(0, n - 1, 1, 5, 0);
-//    cout << answer(0, n - 1, 1, 0, 1);
+    //update(0, n - 1, 1, 5, 0, n - 1);
+    //update(0, n - 1, 1, 5, 0, 0);
+    //update(0, n - 1, 1, 5, 0);
+    //cout << answer(0, n - 1, 1, 0, 1);
 
 
     return 0;
