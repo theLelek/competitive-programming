@@ -6,29 +6,34 @@ using namespace std;
 vector<int> segTreeSum;
 vector<int> lazy; // pending updates on children
 
-int update(int segFrom, int segTo, int segIndex, int toAdd, int queryFrom, int queryTo) {
+void update(int segFrom, int segTo, int segIndex, int toAdd, int queryFrom, int queryTo) {
     // outside
     if (segFrom > queryTo || segTo < queryFrom) {
-        return 0;
+        return;
     }
     // inside
     if (segFrom >= queryFrom && segTo <= queryTo) {
         int amountChildren = segTo - segFrom + 1;
         segTreeSum.at(segIndex) += toAdd * amountChildren;
-        lazy.at(segIndex) += toAdd;
-        return segTreeSum.at(segIndex);
+        lazy.at(segIndex) += toAdd; // sets pending lazy value
+        return;
     }
 
-
     int m = (segFrom + segTo) / 2;
-    int left = update(segFrom, m, segIndex * 2, toAdd + lazy.at(segIndex), queryFrom, queryTo);
-    int right = update(m + 1, segTo, segIndex * 2 + 1, toAdd + lazy.at(segIndex), queryFrom, queryTo);
+    int leftLength = m - segFrom + 1;
+    int rightLength = segTo - (m + 1) + 1;
 
+    segTreeSum.at(segIndex * 2) += leftLength * lazy.at(segIndex);
+    segTreeSum.at(segIndex * 2 + 1) += rightLength * lazy.at(segIndex);
+
+    lazy.at(segIndex * 2) += lazy.at(segIndex);
+    lazy.at(segIndex * 2 + 1) += lazy.at(segIndex);
     lazy.at(segIndex) = 0;
 
-    int result = left + right;
-    segTreeSum.at(segIndex) = result;
-    return result;
+    update(segFrom, m, segIndex * 2, toAdd, queryFrom, queryTo);
+    update(m + 1, segTo, segIndex * 2 + 1, toAdd, queryFrom, queryTo);
+
+    segTreeSum.at(segIndex) = segTreeSum.at(segIndex * 2) + segTreeSum.at(segIndex * 2 + 1);
 }
 
 int answer(int segFrom, int segTo, int segIndex, int queryFrom, int queryTo) {
